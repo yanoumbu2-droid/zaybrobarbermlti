@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAYBRO BARBER — Prototipe Dashboard ITIL</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f5f4;
+      color: #111827;
+    }
+    .sidebar-bg { background-color: #054a36; }
+    .nav-btn {
+      transition: all 0.15s ease;
+    }
+    .nav-btn.active {
+      background-color: #ffffff;
+      color: #054a36;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .nav-btn:not(.active) {
+      background-color: #0b7a5a;
+      color: #f8faf9;
+    }
+    .nav-btn:not(.active):hover {
+      background-color: #0e916b;
+    }
+    .card {
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+    .card-warm {
+      background-color: #f5f2f0;
+      border: 1px solid #e6e1dd;
+      border-radius: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media print {
+      #sidebar, #mobileHeader, .no-print { display: none !important; }
+      #mainContent { margin-left: 0 !important; padding: 0 !important; }
+      body { background: #ffffff !important; }
+      .card, .card-warm { box-shadow: none !important; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- Mobile Top Header -->
+  <header id="mobileHeader" class="lg:hidden sidebar-bg text-white px-4 py-3 flex items-center justify-between sticky top-0 z-40 shadow">
+    <div class="flex items-center gap-2.5">
+      <svg class="w-7 h-7 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="13" cy="14" r="6" stroke="#f59e0b" stroke-width="3.2" />
+        <circle cx="13" cy="34" r="6" stroke="#f59e0b" stroke-width="3.2" />
+        <path d="M17.5 17.5L40 36" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
+        <path d="M17.5 30.5L40 12" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
+      </svg>
+      <div>
+        <div class="font-extrabold text-sm tracking-wide leading-tight">ZAYBRO BARBER</div>
+        <div class="text-[10px] text-emerald-200 leading-tight">ITIL Service Management</div>
+      </div>
+    </div>
+    <button id="mobileMenuBtn" class="p-2 rounded-lg bg-emerald-800 hover:bg-emerald-700" aria-label="Buka menu">
+      <i data-lucide="menu" class="w-5 h-5"></i>
+    </button>
+  </header>
+
+  <!-- Sidebar Overlay (Mobile) -->
+  <div id="sidebarOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar -->
+  <aside id="sidebar" class="sidebar-bg text-white w-64 shrink-0 flex flex-col justify-between p-5 fixed lg:sticky top-0 left-0 h-screen z-50 -translate-x-full lg:translate-x-0 transition-transform duration-200 overflow-y-auto">
+    <div>
+      <div class="flex flex-col items-center text-center pb-4 border-b border-emerald-700/70 mb-5">
+        <div class="flex items-center gap-2 mb-1">
+          <svg class="w-8 h-8 shrink-0" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="13" cy="14" r="6" stroke="#f59e0b" stroke-width="3.2" />
+            <circle cx="13" cy="34" r="6" stroke="#f59e0b" stroke-width="3.2" />
+            <path d="M17.5 17.5L40 36" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M17.5 30.5L40 12" stroke="#f59e0b" stroke-width="3.2" stroke-linecap="round" />
+          </svg>
+          <span class="font-extrabold text-lg tracking-wide">ZAYBRO BARBER</span>
+        </div>
+        <span class="text-xs text-emerald-200 tracking-wider">Est. 2026 • ITIL Prototype</span>
+      </div>
+
+      <nav id="navMenu" class="flex flex-col gap-2.5" aria-label="Navigasi Utama"></nav>
+    </div>
+
+    <div class="pt-4 mt-6 border-t border-emerald-700/70 text-[11px] text-emerald-200/90 space-y-1">
+      <div class="font-semibold text-white">Studi Kasus MLTI</div>
+      <div>Transformasi Sistem Layanan Barbershop Berbasis ITIL</div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main id="mainContent" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+    <div id="viewContainer" class="max-w-7xl mx-auto"></div>
+  </main>
+
+  <!-- Reusable Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 no-print">
+    <div id="modalCard" class="bg-white rounded-2xl shadow-xl border border-gray-200 w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 fade-in">
+      <div class="flex items-start justify-between gap-4 mb-4">
+        <h3 id="modalTitle" class="text-lg font-bold text-gray-900"></h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg text-gray-500 hover:bg-gray-100" aria-label="Tutup">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-gray-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 no-print">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText"></span>
+  </div>
+
+  <script>
+    // ============================================================
+    // IN-MEMORY STATE & DATA (Consistent with ZAYBRO BARBER Figma)
+    // ============================================================
+    const navItems = [
+      { id: 'overview', label: 'Overview', icon: 'layout-dashboard' },
+      { id: 'risk', label: 'Risk Management', icon: 'shield-alert' },
+      { id: 'service-level', label: 'Service Level', icon: 'award' },
+      { id: 'capacity', label: 'Capacity', icon: 'gauge' },
+      { id: 'sla', label: 'SLA Monitoring', icon: 'activity' },
+      { id: 'ola', label: 'OLA Monitoring', icon: 'git-compare-arrows' },
+      { id: 'kpi-review', label: 'KPI Review', icon: 'clipboard-check' },
+      { id: 'reports', label: 'Reports', icon: 'file-bar-chart' }
+    ];
+
+    const periodData = {
+      '2026-09': { label: 'September 2026', short: 'Sep', year: '2026', bookings: 400, design: 99.75, transition: 95, strategy: 87, operation: 91, improvement: 95 },
+      '2026-08': { label: 'Agustus 2026', short: 'Agu', year: '2026', bookings: 368, design: 99.55, transition: 92, strategy: 82, operation: 89, improvement: 93 },
+      '2026-07': { label: 'Juli 2026', short: 'Jul', year: '2026', bookings: 342, design: 99.20, transition: 90, strategy: 78, operation: 87, improvement: 91 }
+    };
+
+    const kpiDetails = {
+      strategy: {
+        stage: 'KPI Service Strategy',
+        subtitle: 'Mengukur adopsi layanan digital & loyalitas pelanggan barbershop',
+        summaryLabel: 'Tingkat Adopsi Booking Online & Retensi Pelanggan Member',
+        targetRange: '≥ 75–95%',
+        summaryRealization: 87,
+        status: 'Not Achieved',
+        metrics: [
+          { name: 'Tingkat Adopsi Booking Online', target: 95, actual: 87, unit: '%' },
+          { name: 'Tingkat Retensi Pelanggan (Repeat Order)', target: 75, actual: 78, unit: '%' }
+        ]
+      },
+      design: {
+        stage: 'KPI Service Design',
+        subtitle: 'Mengukur kesiapan sistem reservasi & utilisasi kapasitas kursi barber',
+        summaryLabel: 'Availability Sistem Booking, POS QRIS & Utilisasi Kapasitas Kursi',
+        targetRange: '≥ 80–99.5%',
+        summaryRealization: 99.75,
+        status: 'Achieved',
+        metrics: [
+          { name: 'Availability (Uptime) Sistem Booking & POS', target: 99.5, actual: 99.75, unit: '%' },
+          { name: 'Utilisasi Kapasitas Kursi & Barber', target: 80, actual: 82.5, unit: '%' }
+        ]
+      },
+      transition: {
+        stage: 'KPI Service Transition',
+        subtitle: 'Mengukur keberhasilan rilis paket/fitur baru & kesiapan staf SOP',
+        summaryLabel: 'Tingkat Keberhasilan Rilis Paket Layanan & Update Fitur Tanpa Gangguan',
+        targetRange: '≥ 90%',
+        summaryRealization: 95,
+        status: 'Achieved',
+        metrics: [
+          { name: 'Keberhasilan Rilis Paket/Fitur Baru', target: 90, actual: 95, unit: '%' },
+          { name: 'Kesiapan & Kelulusan Staf Pasca-Pelatihan SOP', target: 100, actual: 100, unit: '%' }
+        ]
+      },
+      operation: {
+        stage: 'KPI Service Operation',
+        subtitle: 'Mengukur ketepatan waktu mulai pelayanan & penyelesaian keluhan harian',
+        summaryLabel: 'Ketepatan Waktu Pelayanan (<10 menit) & Penyelesaian Keluhan Sesuai SLA',
+        targetRange: '≥ 90–95%',
+        summaryRealization: 91,
+        status: 'Achieved',
+        metrics: [
+          { name: 'Ketepatan Waktu Mulai Layanan (<10 menit)', target: 90, actual: 91, unit: '%' },
+          { name: 'Penyelesaian Keluhan di Hari yang Sama', target: 95, actual: 95, unit: '%' }
+        ]
+      },
+      improvement: {
+        stage: 'Continual Improvement',
+        subtitle: 'Mengukur kepuasan pelanggan pasca-cukur & implementasi evaluasi kualitas',
+        summaryLabel: 'Skor Kepuasan Pelanggan (CSAT) & Tingkat Implementasi Evaluasi Kualitas',
+        targetRange: '≥ 85–92%',
+        summaryRealization: 95,
+        status: 'Achieved',
+        metrics: [
+          { name: 'Skor Kepuasan Pelanggan (CSAT) Pasca-Cukur & Aplikasi', target: 92, actual: 95.3, unit: '%' },
+          { name: 'Tingkat Implementasi Evaluasi Kualitas', target: 85, actual: 87.5, unit: '%' }
+        ]
+      }
+    };
+
+    const state = {
+      activeView: 'overview',
+      activeKpiDetail: null,
+      selectedPeriod: '2026-09',
+      riskFilterLevel: 'ALL',
+      riskFilterCell: null, // { l, i }
+      riskFilterStage: 'ALL',
+      capacityDayType: 'weekend',
+      capacityGrowthPct: 10,
+      capacityExtraChairs: 0,
+      slaStatusFilter: 'ALL',
+      olaTeamFilter: 'ALL',
+      kpiCategoryFilter: 'ALL',
+      reportType: 'executive',
+      kpiNotes: {
+        finding: 'Adopsi booking online baru mencapai 87% dari target ≥95% karena sebagian pelanggan walk-in masih memilih antre langsung.',
+        action: 'Menambahkan insentif diskon Rp5.000 / poin loyalitas untuk booking online serta mengoptimalkan interval jadwal barber di jam sibuk.'
+      }
+    };
+
+    let risks = [
+      { id: 'RSK-01', stage: 'Service Design', title: 'Downtime server booking saat jam sibuk akhir pekan', likelihood: 3, impact: 5, mitigation: 'Auto-scaling hosting & mode cadangan booking manual via WhatsApp Business.', owner: 'IT Support', status: 'In Mitigation' },
+      { id: 'RSK-02', stage: 'Service Operation', title: 'Double booking kursi atau jadwal barber bentrok', likelihood: 3, impact: 4, mitigation: 'Database locking per slot waktu + buffer jeda 5 menit antar pelanggan.', owner: 'Admin Sistem', status: 'Mitigated' },
+      { id: 'RSK-03', stage: 'Service Design', title: 'Kegagalan verifikasi pembayaran QRIS / POS kasir', likelihood: 2, impact: 4, mitigation: 'Webhook retry otomatis dan opsi pembayaran tunai/transfer terverifikasi.', owner: 'Kasir & IT', status: 'In Mitigation' },
+      { id: 'RSK-04', stage: 'Service Strategy', title: 'Tingginya pelanggan no-show atau batal mendadak', likelihood: 4, impact: 3, mitigation: 'Pengingat otomatis WhatsApp H-1 jam & kebijakan DP ringan untuk slot prime time.', owner: 'Manager', status: 'Open' },
+      { id: 'RSK-05', stage: 'Service Transition', title: 'Staf barber kurang disiplin memperbarui status antrean digital', likelihood: 3, impact: 3, mitigation: 'Pelatihan SOP ulang bulanan dan antarmuka tablet 1-tap untuk mulai/selesai cukur.', owner: 'Owner / Lead Barber', status: 'In Mitigation' },
+      { id: 'RSK-06', stage: 'Service Strategy', title: 'Rendahnya adopsi booking online pada pelanggan reguler lama', likelihood: 4, impact: 4, mitigation: 'Edukasi QR stand di kasir & promo khusus pengguna booking online pertama.', owner: 'Marketing', status: 'Open' },
+      { id: 'RSK-07', stage: 'Continual Improvement', title: 'Kebocoran data nomor telepon & riwayat pelanggan', likelihood: 2, impact: 5, mitigation: 'Enkripsi SSL/TLS, kontrol akses berbasis peran (RBAC), dan backup harian terenkripsi.', owner: 'IT Support', status: 'Mitigated' },
+      { id: 'RSK-08', stage: 'Service Transition', title: 'Bug setelah rilis paket layanan atau fitur promo baru', likelihood: 2, impact: 3, mitigation: 'Uji coba di staging environment dan prosedur rollback < 10 menit.', owner: 'Developer', status: 'Mitigated' }
+    ];
+
+    const serviceCatalog = [
+      { id: 'SVC-01', name: 'Sistem Booking Online (Web/App)', category: 'Core Customer Service', slaTarget: 'Uptime ≥ 99.5%', actual: '99.75%', hours: '24/7 (Support 09:00–21:00)', owner: 'IT Support', status: 'Achieved', policy: 'Jika downtime > 30 menit di jam operasional, eskalasi langsung ke penyedia cloud & aktifkan antrean manual.' },
+      { id: 'SVC-02', name: 'POS Kasir & Pembayaran QRIS', category: 'Transaction Service', slaTarget: 'Uptime ≥ 99.5%', actual: '99.80%', hours: '09:00–21:00 WIB', owner: 'Kasir & IT', status: 'Achieved', policy: 'Respons insiden transaksi gagal maksimal 15 menit; sediakan EDC/QRIS statis cadangan.' },
+      { id: 'SVC-03', name: 'Notifikasi & Pengingat WhatsApp', category: 'Communication Service', slaTarget: 'Delivery ≥ 95%', actual: '96.4%', hours: '08:00–22:00 WIB', owner: 'Admin Digital', status: 'Achieved', policy: 'Notifikasi konfirmasi terkirim < 1 menit setelah booking dibuat; pengingat H-1 jam.' },
+      { id: 'SVC-04', name: 'Adopsi Kanal Digital & Member', category: 'Growth Service', slaTarget: 'Adopsi ≥ 95%', actual: '87.0%', hours: 'Evaluasi Bulanan', owner: 'Manager Marketing', status: 'Not Achieved', policy: 'Evaluasi kampanye mingguan & program loyalitas apabila adopsi di bawah 90%.' },
+      { id: 'SVC-05', name: 'Manajemen Jadwal & Antrean Kursi', category: 'Operational Service', slaTarget: 'Tepat Waktu ≥ 90%', actual: '91.0%', hours: '09:00–21:00 WIB', owner: 'Lead Barber', status: 'Achieved', policy: 'Toleransi keterlambatan mulai layanan < 10 menit dari jadwal booking pelanggan.' }
+    ];
+
+    let slaTickets = [
+      { id: 'INC-204', service: 'POS & QRIS', issue: 'QRIS timeout pada transaksi #ZB-8841', priority: 'P1', targetMins: 30, elapsedMins: 18, assignee: 'Raka (IT)', status: 'Resolved' },
+      { id: 'INC-205', service: 'Booking Online', issue: 'Sinkronisasi slot kursi 3 terlambat 4 menit', priority: 'P2', targetMins: 60, elapsedMins: 48, assignee: 'Dina (Admin)', status: 'At Risk' },
+      { id: 'INC-206', service: 'Notifikasi WA', issue: 'Pengingat jadwal sore gagal terkirim ke 2 nomor', priority: 'P3', targetMins: 180, elapsedMins: 65, assignee: 'Dina (Admin)', status: 'On Track' },
+      { id: 'INC-207', service: 'Booking Online', issue: 'Double slot terdeteksi di jam 17:00 (Sabtu)', priority: 'P1', targetMins: 30, elapsedMins: 36, assignee: 'Raka (IT)', status: 'Breached' },
+      { id: 'INC-208', service: 'POS & QRIS', issue: 'Struk digital tidak otomatis masuk email member', priority: 'P3', targetMins: 240, elapsedMins: 90, assignee: 'Raka (IT)', status: 'On Track' },
+      { id: 'INC-209', service: 'Layanan Cukur', issue: 'Keluhan waktu tunggu 14 menit saat jam sibuk', priority: 'P2', targetMins: 120, elapsedMins: 70, assignee: 'Manager', status: 'Resolved' }
+    ];
+
+    let olas = [
+      { id: 'OLA-01', pair: 'IT Support ↔ Kasir & Resepsionis', metric: 'Waktu respons gangguan POS / QRIS', target: '≤ 15 menit', actual: '12 menit', compliance: 97, status: 'Achieved', owner: 'Raka / Sari' },
+      { id: 'OLA-02', pair: 'Barber ↔ Sistem Booking Digital', metric: 'Update status mulai & selesai cukur di tablet', target: '≥ 95% tepat waktu', actual: '91%', compliance: 91, status: 'Needs Attention', owner: 'Lead Barber' },
+      { id: 'OLA-03', pair: 'Admin Digital ↔ Tim Marketing', metric: 'Publikasi paket layanan & promo baru', target: '≤ 24 jam', actual: '16 jam', compliance: 96, status: 'Achieved', owner: 'Dina / Budi' },
+      { id: 'OLA-04', pair: 'Manager ↔ Seluruh Barber', metric: 'Kelulusan evaluasi & pelatihan SOP bulanan', target: '100% staf', actual: '100%', compliance: 100, status: 'Achieved', owner: 'Owner' },
+      { id: 'OLA-05', pair: 'IT Support ↔ Penyedia Server', metric: 'Tindak lanjut eskalasi downtime / bug kritis', target: '≤ 30 menit', actual: '22 menit', compliance: 95, status: 'Achieved', owner: 'Raka (IT)' }
+    ];
+
+    const reportArchives = [
+      { id: 'RPT-2026-09', title: 'Laporan Eksekutif MLTI — September 2026', period: 'September 2026', type: 'Ringkasan Eksekutif', score: '93.55%', date: '30 Sep 2026', status: 'Final' },
+      { id: 'RPT-2026-08', title: 'Laporan Eksekutif MLTI — Agustus 2026', period: 'Agustus 2026', type: 'Ringkasan Eksekutif', score: '91.11%', date: '31 Agu 2026', status: 'Final' },
+      { id: 'RPT-2026-07', title: 'Laporan Kapasitas & SLA — Juli 2026', period: 'Juli 2026', type: 'Kapasitas & SLA', score: '89.04%', date: '31 Jul 2026', status: 'Final' }
+    ];
+
+    const charts = {};
+
+    function destroyChart(key) {
+      if (charts[key]) {
+        charts[key].destroy();
+        delete charts[key];
+      }
+    }
+
+    function destroyAllCharts() {
+      Object.keys(charts).forEach(destroyChart);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      lucide.createIcons();
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = htmlContent;
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function getRiskLevel(score) {
+      if (score >= 15) return { label: 'Critical', bg: 'bg-red-100 text-red-700', cell: 'bg-red-500 text-white' };
+      if (score >= 10) return { label: 'High', bg: 'bg-orange-100 text-orange-700', cell: 'bg-orange-400 text-white' };
+      if (score >= 5) return { label: 'Medium', bg: 'bg-amber-100 text-amber-800', cell: 'bg-amber-300 text-gray-900' };
+      return { label: 'Low', bg: 'bg-emerald-100 text-emerald-700', cell: 'bg-emerald-200 text-emerald-900' };
+    }
+
+    function overallScore(p) {
+      return ((p.strategy + p.design + p.transition + p.operation + p.improvement) / 5).toFixed(2);
+    }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function renderNav() {
+      const nav = document.getElementById('navMenu');
+      nav.innerHTML = navItems.map(item => `
+        <button data-nav="${item.id}" class="nav-btn ${state.activeView === item.id ? 'active' : ''} w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-left">
+          <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+          <span>${item.label}</span>
+        </button>
+      `).join('');
+
+      nav.querySelectorAll('button[data-nav]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.nav;
+          state.activeKpiDetail = null;
+          closeMobileSidebar();
+          render();
+        });
+      });
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.add('hidden');
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.remove('hidden');
+    }
+
+    // ============================================================
+    // VIEWS
+    // ============================================================
+    function renderOverview() {
+      const p = periodData[state.selectedPeriod];
+      const avg = overallScore(p);
+      const stages = [
+        { name: 'Service Strategy', val: p.strategy, target: 95, key: 'strategy' },
+        { name: 'Service Design', val: p.design, target: 95.5, key: 'design' },
+        { name: 'Service Transition', val: p.transition, target: 90, key: 'transition' },
+        { name: 'Service Operation', val: p.operation, target: 90, key: 'operation' },
+        { name: 'Continual Improvement', val: p.improvement, target: 85, key: 'improvement' }
+      ];
+      const achievedCount = stages.filter(s => s.val >= s.target).length;
+      const needsAction = stages.length - achievedCount;
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Dashboard Overview</h1>
+              <p class="text-sm text-gray-500 mt-0.5">Ringkasan kinerja layanan booking online berbasis ITIL — Zaybro Barbershop</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="overviewPeriod" class="text-xs font-semibold text-gray-500">Periode:</label>
+              <select id="overviewPeriod" class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                ${Object.entries(periodData).map(([k, v]) => `<option value="${k}" ${k === state.selectedPeriod ? 'selected' : ''}>${v.label}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="card-warm p-5">
+              <div class="text-sm font-bold text-gray-800">Total Booking</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-gray-900 mt-2">${p.bookings}</div>
+              <div class="text-xs text-gray-500 mt-1">Per bulan</div>
+            </div>
+            <div class="card-warm p-5">
+              <div class="text-sm font-bold text-gray-800">Service Design</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-2">${p.design}%</div>
+              <div class="text-xs text-gray-500 mt-1">Target ≥ 99.5%</div>
+            </div>
+            <div class="card-warm p-5">
+              <div class="text-sm font-bold text-gray-800">Service Transition</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-emerald-600 mt-2">${p.transition}%</div>
+              <div class="text-xs text-gray-500 mt-1">Target ≥ 90%</div>
+            </div>
+            <div class="card-warm p-5">
+              <div class="text-sm font-bold text-gray-800">Service Strategy</div>
+              <div class="text-3xl sm:text-4xl font-extrabold text-red-600 mt-2">${p.strategy}%</div>
+              <div class="text-xs text-gray-500 mt-1">Target ≥ 95%</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <div class="card-warm p-5 lg:col-span-2">
+              <div class="flex items-center justify-between mb-4">
+                <h2 class="text-base font-bold text-gray-900">KPI Performance</h2>
+                <button data-goto="kpi-review" class="text-xs font-semibold text-emerald-700 hover:underline flex items-center gap-1">
+                  Buka KPI Review <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+              <div class="space-y-4">
+                ${stages.map(s => {
+                  const ok = s.val >= s.target;
+                  return `
+                    <div>
+                      <div class="flex justify-between text-sm mb-1.5">
+                        <button data-open-kpi="${s.key}" class="font-medium text-gray-800 hover:text-emerald-700 text-left">${s.name}</button>
+                        <span class="font-bold ${ok ? 'text-emerald-700' : 'text-red-600'}">${s.val}%</span>
+                      </div>
+                      <div class="w-full h-3 bg-gray-300/80 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full transition-all duration-300 ${ok ? 'bg-emerald-500' : 'bg-red-500'}" style="width:${Math.min(100, s.val)}%"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="card-warm p-5 flex flex-col justify-between">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Service Status</h2>
+                <p class="text-xs text-gray-500 mb-4">Monthly KPI Status — ${p.label}</p>
+                <div class="flex flex-col gap-2.5">
+                  <span class="badge bg-emerald-100 text-emerald-800 w-fit py-1.5 px-3 text-xs">${achievedCount} KPI achieved</span>
+                  <span class="badge bg-red-100 text-red-700 w-fit py-1.5 px-3 text-xs">${needsAction} KPI needs action</span>
+                </div>
+              </div>
+              <div class="mt-6 pt-4 border-t border-gray-300/70">
+                <div class="text-xs font-medium text-gray-600">Overall Performance</div>
+                <div class="flex items-baseline gap-2 mt-1">
+                  <span class="text-4xl font-extrabold text-gray-900">${avg}%</span>
+                  <span class="text-xs text-gray-600">KPI targets achieved</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-warm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Recent Activity</h2>
+                <p class="text-xs text-gray-500">Pembaruan terbaru dari data operasional Zaybro Barber</p>
+              </div>
+              <button data-goto="reports" class="text-xs font-semibold text-emerald-700 hover:underline">Lihat Laporan</button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-300">
+                    <th class="py-2.5 pr-4 font-semibold">Activity</th>
+                    <th class="py-2.5 pr-4 font-semibold">Owner</th>
+                    <th class="py-2.5 pr-4 font-semibold">Date</th>
+                    <th class="py-2.5 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200/80">
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-gray-800">Monthly booking data updated</td>
+                    <td class="py-3 pr-4 text-gray-600">Admin</td>
+                    <td class="py-3 pr-4 text-gray-600">24 Sep 2026</td>
+                    <td class="py-3 text-right"><span class="badge bg-emerald-100 text-emerald-800">Completed</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-gray-800">Customer complaint review</td>
+                    <td class="py-3 pr-4 text-gray-600">Manager</td>
+                    <td class="py-3 pr-4 text-gray-600">23 Sep 2026</td>
+                    <td class="py-3 text-right"><span class="badge bg-emerald-100 text-emerald-800">Reviewed</span></td>
+                  </tr>
+                  <tr>
+                    <td class="py-3 pr-4 font-medium text-gray-800">Barber capacity recorded</td>
+                    <td class="py-3 pr-4 text-gray-600">Admin</td>
+                    <td class="py-3 pr-4 text-gray-600">22 Sep 2026</td>
+                    <td class="py-3 text-right"><span class="badge bg-emerald-100 text-emerald-800">Completed</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRiskManagement() {
+      const counts = {
+        total: risks.length,
+        high: risks.filter(r => r.likelihood * r.impact >= 10).length,
+        medium: risks.filter(r => { const s = r.likelihood * r.impact; return s >= 5 && s < 10; }).length,
+        mitigated: risks.filter(r => r.status === 'Mitigated').length
+      };
+
+      const filtered = risks.filter(r => {
+        const s = r.likelihood * r.impact;
+        const lvl = getRiskLevel(s).label;
+        if (state.riskFilterCell && (r.likelihood !== state.riskFilterCell.l || r.impact !== state.riskFilterCell.i)) return false;
+        if (state.riskFilterLevel !== 'ALL' && lvl !== state.riskFilterLevel) return false;
+        if (state.riskFilterStage !== 'ALL' && r.stage !== state.riskFilterStage) return false;
+        return true;
+      });
+
+      const stages = ['ALL', 'Service Strategy', 'Service Design', 'Service Transition', 'Service Operation', 'Continual Improvement'];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Risk Management</h1>
+              <p class="text-sm text-gray-500 mt-0.5">Identifikasi, matriks penilaian, dan mitigasi risiko layanan booking online</p>
+            </div>
+            <button id="addRiskBtn" class="inline-flex items-center justify-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2.5 rounded-xl text-sm font-semibold shadow-sm no-print">
+              <i data-lucide="plus" class="w-4 h-4"></i> Tambah Risiko
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Total Risiko</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-1.5">${counts.total}</div>
+              <div class="text-xs text-gray-500 mt-1">Terdaftar pada Risk Register</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Critical / High</div>
+              <div class="text-3xl font-extrabold text-red-600 mt-1.5">${counts.high}</div>
+              <div class="text-xs text-gray-500 mt-1">Skor risiko ≥ 10</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Medium Risk</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1.5">${counts.medium}</div>
+              <div class="text-xs text-gray-500 mt-1">Skor risiko 5–9</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase tracking-wide">Mitigated</div>
+              <div class="text-3xl font-extrabold text-emerald-600 mt-1.5">${counts.mitigated}</div>
+              <div class="text-xs text-gray-500 mt-1">Kontrol sudah berjalan</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-5 gap-5">
+            <div class="card p-5 xl:col-span-2">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h2 class="text-base font-bold text-gray-900">Risk Matrix (5×5)</h2>
+                  <p class="text-xs text-gray-500">Klik sel untuk memfilter tabel risiko</p>
+                </div>
+                ${state.riskFilterCell ? `<button id="clearRiskCell" class="text-xs font-semibold text-emerald-700 hover:underline">Reset sel</button>` : ''}
+              </div>
+              <div class="overflow-x-auto">
+                <div class="min-w-[270px]">
+                  <div class="grid grid-cols-6 gap-1 text-center text-[11px] font-semibold text-gray-500 mb-1">
+                    <div>L \ I</div>
+                    <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>
+                  </div>
+                  ${[5,4,3,2,1].map(l => `
+                    <div class="grid grid-cols-6 gap-1 mb-1">
+                      <div class="flex items-center justify-center text-xs font-bold text-gray-600">${l}</div>
+                      ${[1,2,3,4,5].map(i => {
+                        const score = l * i;
+                        const lvl = getRiskLevel(score);
+                        const num = risks.filter(r => r.likelihood === l && r.impact === i).length;
+                        const isSel = state.riskFilterCell && state.riskFilterCell.l === l && state.riskFilterCell.i === i;
+                        return `
+                          <button data-cell-l="${l}" data-cell-i="${i}" class="h-11 rounded-lg text-xs font-bold transition transform hover:scale-[1.03] ${lvl.cell} ${isSel ? 'ring-2 ring-gray-900 ring-offset-1' : ''}" title="Probabilitas ${l}, Dampak ${i} (Skor ${score})">
+                            ${num > 0 ? `${num}` : '·'}
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                  `).join('')}
+                  <div class="flex items-center justify-between text-[11px] text-gray-500 mt-2">
+                    <span>Vertikal: Kemungkinan (1–5)</span>
+                    <span>Horizontal: Dampak (1–5)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card p-5 xl:col-span-3 flex flex-col">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <h2 class="text-base font-bold text-gray-900">Filter Risk Register</h2>
+                <div class="flex flex-wrap gap-2">
+                  <select id="riskLevelSelect" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+                    <option value="ALL" ${state.riskFilterLevel==='ALL'?'selected':''}>Semua Level</option>
+                    <option value="Critical" ${state.riskFilterLevel==='Critical'?'selected':''}>Critical</option>
+                    <option value="High" ${state.riskFilterLevel==='High'?'selected':''}>High</option>
+                    <option value="Medium" ${state.riskFilterLevel==='Medium'?'selected':''}>Medium</option>
+                    <option value="Low" ${state.riskFilterLevel==='Low'?'selected':''}>Low</option>
+                  </select>
+                  <select id="riskStageSelect" class="border border-gray-300 rounded-lg px-2.5 py-1.5 text-xs font-medium bg-white">
+                    ${stages.map(st => `<option value="${st}" ${state.riskFilterStage===st?'selected':''}>${st==='ALL'?'Semua Tahap ITIL':st}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="relative h-60 w-full mt-auto">
+                <canvas id="riskChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-base font-bold text-gray-900">Risk Register (${filtered.length} item)</h2>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-200">
+                    <th class="py-2.5 pr-3 font-semibold">ID</th>
+                    <th class="py-2.5 pr-3 font-semibold">Risiko & Tahap ITIL</th>
+                    <th class="py-2.5 pr-3 font-semibold">Skor</th>
+                    <th class="py-2.5 pr-3 font-semibold">Rencana Mitigasi</th>
+                    <th class="py-2.5 pr-3 font-semibold">PIC</th>
+                    <th class="py-2.5 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.length === 0 ? `<tr><td colspan="6" class="py-8 text-center text-gray-500 text-sm">Tidak ada risiko pada filter yang dipilih.</td></tr>` : filtered.map(r => {
+                    const score = r.likelihood * r.impact;
+                    const lvl = getRiskLevel(score);
+                    const statusClass = r.status === 'Mitigated' ? 'bg-emerald-100 text-emerald-800' : r.status === 'In Mitigation' ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-700';
+                    return `
+                      <tr class="hover:bg-gray-50">
+                        <td class="py-3 pr-3 font-mono text-xs font-bold text-gray-700 whitespace-nowrap">${escapeHtml(r.id)}</td>
+                        <td class="py-3 pr-3 min-w-[200px]">
+                          <div class="font-semibold text-gray-900">${escapeHtml(r.title)}</div>
+                          <div class="text-xs text-gray-500">${escapeHtml(r.stage)} • L:${r.likelihood} × I:${r.impact}</div>
+                        </td>
+                        <td class="py-3 pr-3 whitespace-nowrap"><span class="badge ${lvl.bg}">${score} • ${lvl.label}</span></td>
+                        <td class="py-3 pr-3 text-gray-600 text-xs min-w-[200px]">${escapeHtml(r.mitigation)}</td>
+                        <td class="py-3 pr-3 text-gray-700 text-xs whitespace-nowrap">${escapeHtml(r.owner)}</td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                          <button data-cycle-risk="${r.id}" class="badge ${statusClass} hover:opacity-80 cursor-pointer" title="Klik untuk ubah status">${escapeHtml(r.status)}</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-gray-400 mt-3">Tip: Klik badge status (Open / In Mitigation / Mitigated) untuk memperbarui progres mitigasi.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderServiceLevel() {
+      const achieved = serviceCatalog.filter(s => s.status === 'Achieved').length;
+      return `
+        <div class="fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Service Level Management</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Katalog layanan TI, perjanjian tingkat layanan (SLA), dan tren pencapaian bulanan</p>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Layanan Aktif</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-1.5">${serviceCatalog.length}</div>
+              <div class="text-xs text-gray-500 mt-1">Tercatat pada Service Catalog</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">SLA Tercapai</div>
+              <div class="text-3xl font-extrabold text-emerald-600 mt-1.5">${achieved}/${serviceCatalog.length}</div>
+              <div class="text-xs text-gray-500 mt-1">Periode September 2026</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Jam Layanan Toko</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1.5">09–21</div>
+              <div class="text-xs text-gray-500 mt-1">WIB (Booking app 24/7)</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Siklus Review</div>
+              <div class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1.5">Bulanan</div>
+              <div class="text-xs text-gray-500 mt-1">Evaluasi tiap akhir bulan</div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-1">Tren Pencapaian SLA (Juni – September 2026)</h2>
+            <p class="text-xs text-gray-500 mb-4">Perbandingan stabilitas uptime sistem, ketepatan layanan, dan adopsi booking online</p>
+            <div class="relative h-72 w-full">
+              <canvas id="slmTrendChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-3">Katalog Layanan & Target SLA</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-200">
+                    <th class="py-2.5 pr-3 font-semibold">Kode</th>
+                    <th class="py-2.5 pr-3 font-semibold">Nama Layanan</th>
+                    <th class="py-2.5 pr-3 font-semibold">Target SLA</th>
+                    <th class="py-2.5 pr-3 font-semibold">Realisasi</th>
+                    <th class="py-2.5 pr-3 font-semibold">Service Owner</th>
+                    <th class="py-2.5 pr-3 font-semibold">Status</th>
+                    <th class="py-2.5 font-semibold text-right">Detail</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${serviceCatalog.map(s => `
+                    <tr class="hover:bg-gray-50">
+                      <td class="py-3 pr-3 font-mono text-xs font-bold text-gray-700">${s.id}</td>
+                      <td class="py-3 pr-3">
+                        <div class="font-semibold text-gray-900">${escapeHtml(s.name)}</div>
+                        <div class="text-xs text-gray-500">${escapeHtml(s.category)}</div>
+                      </td>
+                      <td class="py-3 pr-3 font-medium text-gray-700 whitespace-nowrap">${escapeHtml(s.slaTarget)}</td>
+                      <td class="py-3 pr-3 font-bold ${s.status==='Achieved'?'text-emerald-700':'text-red-600'} whitespace-nowrap">${escapeHtml(s.actual)}</td>
+                      <td class="py-3 pr-3 text-gray-600 whitespace-nowrap">${escapeHtml(s.owner)}</td>
+                      <td class="py-3 pr-3 whitespace-nowrap">
+                        <span class="badge ${s.status==='Achieved'?'bg-emerald-100 text-emerald-800':'bg-red-100 text-red-700'}">${s.status}</span>
+                      </td>
+                      <td class="py-3 text-right whitespace-nowrap">
+                        <button data-svc-detail="${s.id}" class="text-xs font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1.5 rounded-full">Lihat SLA</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCapacity() {
+      const baseChairs = 6;
+      const totalChairs = baseChairs + state.capacityExtraChairs;
+      const maxSlotsPerHour = totalChairs;
+      const factor = 1 + state.capacityGrowthPct / 100;
+      const rawData = state.capacityDayType === 'weekend'
+        ? [3, 4, 5, 5, 6, 5, 6, 6, 6, 5, 4, 3]
+        : [2, 2, 3, 3, 4, 4, 5, 5, 4, 4, 3, 2];
+      const projected = rawData.map(v => Math.round(v * factor * 10) / 10);
+      const avgUtil = Math.min(130, Math.round((projected.reduce((a,b)=>a+b,0) / (projected.length * maxSlotsPerHour)) * 1000) / 10);
+      const peakLoad = Math.max(...projected);
+      const peakAlert = peakLoad > maxSlotsPerHour;
+
+      const infra = [
+        { name: 'CPU Server Booking', usage: state.capacityDayType==='weekend' ? 68 : 42, note: 'Ambang batas aman < 80%' },
+        { name: 'Memori (RAM) VPS', usage: state.capacityDayType==='weekend' ? 61 : 48, note: '4 GB / 8 GB aktif' },
+        { name: 'Penyimpanan Database', usage: 34, note: '6.8 GB / 20 GB SSD' },
+        { name: 'Kapasitas Webhook QRIS', usage: state.capacityDayType==='weekend' ? 52 : 29, note: 'Puncak 18 transaksi/jam' }
+      ];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Capacity Management</h1>
+              <p class="text-sm text-gray-500 mt-0.5">Pemantauan utilisasi kursi barber, jam sibuk, dan kapasitas infrastruktur sistem</p>
+            </div>
+            <div class="inline-flex rounded-xl bg-white border border-gray-200 p-1 shadow-sm self-start">
+              <button data-cap-day="weekday" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${state.capacityDayType==='weekday'?'bg-emerald-800 text-white':'text-gray-600 hover:bg-gray-100'}">Hari Kerja</button>
+              <button data-cap-day="weekend" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${state.capacityDayType==='weekend'?'bg-emerald-800 text-white':'text-gray-600 hover:bg-gray-100'}">Akhir Pekan</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Kursi Barber Aktif</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-1.5">${totalChairs}</div>
+              <div class="text-xs text-gray-500 mt-1">${state.capacityExtraChairs > 0 ? `+${state.capacityExtraChairs} simulasi kursi tambahan` : 'Kapasitas dasar saat ini'}</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Kapasitas Harian</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-1.5">${totalChairs * 12}</div>
+              <div class="text-xs text-gray-500 mt-1">Maks. slot (09:00–21:00)</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Utilisasi Rata-rata</div>
+              <div class="text-3xl font-extrabold ${avgUtil > 95 ? 'text-red-600' : 'text-emerald-600'} mt-1.5">${avgUtil}%</div>
+              <div class="text-xs text-gray-500 mt-1">Target optimal ≥ 80%</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Status Jam Puncak</div>
+              <div class="text-xl sm:text-2xl font-extrabold ${peakAlert ? 'text-red-600' : 'text-emerald-600'} mt-2">${peakAlert ? 'Overload' : 'Aman'}</div>
+              <div class="text-xs text-gray-500 mt-1">Beban puncak ${peakLoad} / ${maxSlotsPerHour} slot</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-5">
+            <div class="card p-5 xl:col-span-2">
+              <h2 class="text-base font-bold text-gray-900 mb-1">Proyeksi Beban Booking per Jam (${state.capacityDayType==='weekend'?'Akhir Pekan':'Hari Kerja'})</h2>
+              <p class="text-xs text-gray-500 mb-4">Batang menunjukkan proyeksi jumlah booking dibandingkan garis kapasitas maksimum kursi (${maxSlotsPerHour} kursi)</p>
+              <div class="relative h-72 w-full">
+                <canvas id="capacityChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card p-5 space-y-5">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Simulasi Perencanaan Kapasitas</h2>
+                <p class="text-xs text-gray-500 mt-0.5">Uji dampak lonjakan pelanggan atau penambahan kursi barber</p>
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-gray-700 mb-1.5">
+                  <span>Proyeksi Kenaikan Booking</span>
+                  <span class="text-emerald-700">+${state.capacityGrowthPct}%</span>
+                </div>
+                <input id="growthSlider" type="range" min="0" max="60" step="5" value="${state.capacityGrowthPct}" class="w-full accent-emerald-700" />
+              </div>
+
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-gray-700 mb-1.5">
+                  <span>Tambahan Kursi & Barber</span>
+                  <span class="text-emerald-700">+${state.capacityExtraChairs} kursi</span>
+                </div>
+                <input id="chairSlider" type="range" min="0" max="4" step="1" value="${state.capacityExtraChairs}" class="w-full accent-emerald-700" />
+              </div>
+
+              <div class="p-3.5 rounded-xl text-xs ${peakAlert ? 'bg-red-50 border border-red-200 text-red-800' : 'bg-emerald-50 border border-emerald-200 text-emerald-900'}">
+                <div class="font-bold mb-1">${peakAlert ? 'Rekomendasi: Tambah Kapasitas' : 'Kapasitas Terkendali'}</div>
+                ${peakAlert
+                  ? `Pada kenaikan booking +${state.capacityGrowthPct}%, jam sibuk melebihi ${maxSlotsPerHour} kursi/jam. Tambahkan minimal 1–2 kursi atau perpanjang jam layanan akhir pekan.`
+                  : `Dengan ${totalChairs} kursi dan kenaikan +${state.capacityGrowthPct}%, seluruh slot jam sibuk masih tertangani tanpa antrean panjang.`}
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-4">Kapasitas Infrastruktur TI</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${infra.map(i => `
+                <div class="p-4 rounded-xl bg-gray-50 border border-gray-200">
+                  <div class="flex justify-between items-center text-sm font-semibold text-gray-800 mb-2">
+                    <span>${i.name}</span>
+                    <span class="${i.usage > 75 ? 'text-amber-600' : 'text-emerald-700'} font-bold">${i.usage}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-gray-200 rounded-full overflow-hidden mb-1.5">
+                    <div class="h-full rounded-full ${i.usage > 75 ? 'bg-amber-500' : 'bg-emerald-600'}" style="width:${i.usage}%"></div>
+                  </div>
+                  <div class="text-[11px] text-gray-500">${i.note}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSlaMonitoring() {
+      const filtered = slaTickets.filter(t => state.slaStatusFilter === 'ALL' || t.status === state.slaStatusFilter);
+      const countStatus = st => slaTickets.filter(t => t.status === st).length;
+      const filters = ['ALL', 'On Track', 'At Risk', 'Breached', 'Resolved'];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">SLA Monitoring</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Pemantauan kepatuhan waktu respons & penyelesaian insiden berdasarkan target SLA</p>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Uptime Booking & POS</div>
+              <div class="text-3xl font-extrabold text-emerald-600 mt-1.5">99.75%</div>
+              <div class="text-xs text-gray-500 mt-1">Target ≥ 99.5%</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Tiket On Track</div>
+              <div class="text-3xl font-extrabold text-blue-600 mt-1.5">${countStatus('On Track')}</div>
+              <div class="text-xs text-gray-500 mt-1">Dalam batas waktu SLA</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">At Risk</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1.5">${countStatus('At Risk')}</div>
+              <div class="text-xs text-gray-500 mt-1">Mendekati tenggat SLA</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Breached</div>
+              <div class="text-3xl font-extrabold text-red-600 mt-1.5">${countStatus('Breached')}</div>
+              <div class="text-xs text-gray-500 mt-1">Melewati batas SLA</div>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+              <h2 class="text-base font-bold text-gray-900">Pelacakan Insiden & Tiket SLA</h2>
+              <div class="flex flex-wrap gap-1.5">
+                ${filters.map(f => `
+                  <button data-sla-filter="${f}" class="px-3 py-1.5 rounded-lg text-xs font-semibold border ${state.slaStatusFilter===f ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-gray-600 border-gray-300 hover:bg-gray-50'}">
+                    ${f==='ALL'?'Semua':f}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-200">
+                    <th class="py-2.5 pr-3 font-semibold">Tiket</th>
+                    <th class="py-2.5 pr-3 font-semibold">Layanan & Kendala</th>
+                    <th class="py-2.5 pr-3 font-semibold">Prioritas</th>
+                    <th class="py-2.5 pr-3 font-semibold">Waktu / Target</th>
+                    <th class="py-2.5 pr-3 font-semibold">PIC</th>
+                    <th class="py-2.5 pr-3 font-semibold">Status</th>
+                    <th class="py-2.5 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${filtered.map(t => {
+                    const pct = Math.min(100, Math.round((t.elapsedMins / t.targetMins) * 100));
+                    const sBadge = t.status === 'Resolved' ? 'bg-emerald-100 text-emerald-800' : t.status === 'Breached' ? 'bg-red-100 text-red-700' : t.status === 'At Risk' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800';
+                    const pBadge = t.priority === 'P1' ? 'bg-red-50 text-red-700 border border-red-200' : t.priority === 'P2' ? 'bg-amber-50 text-amber-700 border border-amber-200' : 'bg-gray-100 text-gray-700';
+                    return `
+                      <tr class="hover:bg-gray-50">
+                        <td class="py-3 pr-3 font-mono text-xs font-bold text-gray-700 whitespace-nowrap">${t.id}</td>
+                        <td class="py-3 pr-3 min-w-[210px]">
+                          <div class="font-semibold text-gray-900">${escapeHtml(t.issue)}</div>
+                          <div class="text-xs text-gray-500">${escapeHtml(t.service)}</div>
+                        </td>
+                        <td class="py-3 pr-3 whitespace-nowrap"><span class="badge ${pBadge}">${t.priority}</span></td>
+                        <td class="py-3 pr-3 min-w-[140px]">
+                          <div class="text-xs font-semibold text-gray-700 mb-1">${t.elapsedMins} / ${t.targetMins} mnt</div>
+                          <div class="w-full h-2 bg-gray-200 rounded-full overflow-hidden">
+                            <div class="h-full rounded-full ${t.status==='Breached'?'bg-red-500':t.status==='At Risk'?'bg-amber-500':'bg-emerald-500'}" style="width:${pct}%"></div>
+                          </div>
+                        </td>
+                        <td class="py-3 pr-3 text-xs text-gray-700 whitespace-nowrap">${escapeHtml(t.assignee)}</td>
+                        <td class="py-3 pr-3 whitespace-nowrap"><span class="badge ${sBadge}">${t.status}</span></td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                          ${t.status !== 'Resolved'
+                            ? `<button data-resolve-ticket="${t.id}" class="text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white px-3 py-1.5 rounded-lg">Selesaikan</button>`
+                            : `<span class="text-xs text-gray-400 font-medium">Tutup</span>`}
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-1">Kepatuhan SLA Mingguan (September 2026)</h2>
+            <p class="text-xs text-gray-500 mb-4">Persentase tiket yang terselesaikan sesuai target SLA per minggu</p>
+            <div class="relative h-64 w-full">
+              <canvas id="slaChart"></canvas>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderOlaMonitoring() {
+      const avgComp = (olas.reduce((s, o) => s + o.compliance, 0) / olas.length).toFixed(1);
+      const metCount = olas.filter(o => o.status === 'Achieved').length;
+
+      return `
+        <div class="fade-in space-y-6">
+          <div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">OLA Monitoring</h1>
+            <p class="text-sm text-gray-500 mt-0.5">Operational Level Agreement antar tim internal untuk mendukung SLA Zaybro Barbershop</p>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Total OLA Aktif</div>
+              <div class="text-3xl font-extrabold text-gray-900 mt-1.5">${olas.length}</div>
+              <div class="text-xs text-gray-500 mt-1">Kesepakatan internal tim</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">OLA Tercapai</div>
+              <div class="text-3xl font-extrabold text-emerald-600 mt-1.5">${metCount}/${olas.length}</div>
+              <div class="text-xs text-gray-500 mt-1">Sesuai target operasional</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Rata-rata Kepatuhan</div>
+              <div class="text-3xl font-extrabold text-emerald-700 mt-1.5">${avgComp}%</div>
+              <div class="text-xs text-gray-500 mt-1">Target internal ≥ 95%</div>
+            </div>
+            <div class="card p-5">
+              <div class="text-xs font-semibold text-gray-500 uppercase">Perlu Evaluasi</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1.5">${olas.length - metCount}</div>
+              <div class="text-xs text-gray-500 mt-1">Koordinasi barber & tablet</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-5 gap-5">
+            <div class="card p-5 xl:col-span-3">
+              <h2 class="text-base font-bold text-gray-900 mb-3">Daftar Kinerja OLA Antar Tim</h2>
+              <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                  <thead>
+                    <tr class="text-left text-xs text-gray-500 border-b border-gray-200">
+                      <th class="py-2.5 pr-3 font-semibold">Kode</th>
+                      <th class="py-2.5 pr-3 font-semibold">Relasi Tim & Metrik</th>
+                      <th class="py-2.5 pr-3 font-semibold">Target</th>
+                      <th class="py-2.5 pr-3 font-semibold">Aktual</th>
+                      <th class="py-2.5 font-semibold text-right">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-gray-100">
+                    ${olas.map(o => `
+                      <tr class="hover:bg-gray-50">
+                        <td class="py-3 pr-3 font-mono text-xs font-bold text-gray-700">${o.id}</td>
+                        <td class="py-3 pr-3 min-w-[200px]">
+                          <div class="font-semibold text-gray-900">${escapeHtml(o.pair)}</div>
+                          <div class="text-xs text-gray-500">${escapeHtml(o.metric)}</div>
+                        </td>
+                        <td class="py-3 pr-3 text-xs font-medium text-gray-700 whitespace-nowrap">${escapeHtml(o.target)}</td>
+                        <td class="py-3 pr-3 text-xs font-bold ${o.status==='Achieved'?'text-emerald-700':'text-amber-700'} whitespace-nowrap">${escapeHtml(o.actual)} (${o.compliance}%)</td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                          <button data-toggle-ola="${o.id}" class="badge ${o.status==='Achieved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'} cursor-pointer" title="Klik untuk ubah status">${o.status}</button>
+                        </td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card p-5 xl:col-span-2 flex flex-col">
+              <h2 class="text-base font-bold text-gray-900 mb-1">Perbandingan Kepatuhan OLA</h2>
+              <p class="text-xs text-gray-500 mb-3">Persentase capaian tiap kesepakatan internal</p>
+              <div class="relative h-64 w-full mt-auto">
+                <canvas id="olaChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-warm p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-3">Alur Koordinasi Internal (Mendukung SLA Booking Online)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+              <div class="bg-white rounded-xl p-3.5 border border-gray-200">
+                <div class="font-bold text-emerald-800 mb-1">1. Pelanggan & Marketing</div>
+                <p class="text-gray-600">Promosi booking online & katalog paket layanan diperbarui ≤ 24 jam.</p>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border border-gray-200">
+                <div class="font-bold text-emerald-800 mb-1">2. Sistem Booking & IT</div>
+                <p class="text-gray-600">Menjaga uptime 99.75% & respons eskalasi bug kritis ≤ 30 menit.</p>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border border-gray-200">
+                <div class="font-bold text-emerald-800 mb-1">3. Kasir & Resepsionis</div>
+                <p class="text-gray-600">Verifikasi QRIS/POS cepat dengan dukungan IT ≤ 15 menit saat gangguan.</p>
+              </div>
+              <div class="bg-white rounded-xl p-3.5 border border-gray-200">
+                <div class="font-bold text-emerald-800 mb-1">4. Tim Barber & Owner</div>
+                <p class="text-gray-600">Memulai layanan &lt; 10 menit dari jadwal dan update status tablet tepat waktu.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderKpiReview() {
+      if (state.activeKpiDetail) {
+        const d = kpiDetails[state.activeKpiDetail];
+        return `
+          <div class="fade-in space-y-6">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <button id="backToKpiBtn" class="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 bg-amber-100 hover:bg-amber-200 px-3.5 py-1.5 rounded-full mb-3">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i> Back ke KPI Review
+                </button>
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${escapeHtml(d.stage)}</h1>
+                <p class="text-sm text-rose-600 font-medium mt-1">${escapeHtml(d.subtitle)}</p>
+              </div>
+            </div>
+
+            <div class="space-y-5">
+              ${d.metrics.map(m => {
+                const ratio = Math.min(100, Math.round((m.actual / m.target) * 100));
+                const ok = m.actual >= m.target;
+                return `
+                  <div class="card p-6 space-y-4">
+                    <h2 class="text-lg sm:text-xl font-bold text-gray-900">${escapeHtml(m.name)}</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div class="bg-blue-100/80 border border-blue-200 rounded-2xl p-5">
+                        <div class="text-sm font-medium text-gray-700">Target SLA</div>
+                        <div class="text-3xl sm:text-4xl font-extrabold text-gray-900 mt-1">≥ ${m.target}${m.unit}</div>
+                      </div>
+                      <div class="${ok ? 'bg-blue-100/80 border-blue-200' : 'bg-red-50 border-red-200'} border rounded-2xl p-5">
+                        <div class="text-sm font-medium text-gray-700">Realisasi Aktual</div>
+                        <div class="text-3xl sm:text-4xl font-extrabold ${ok ? 'text-gray-900' : 'text-red-600'} mt-1">${m.actual}${m.unit}</div>
+                      </div>
+                    </div>
+                    <div>
+                      <div class="flex justify-between text-xs font-semibold text-gray-700 mb-1.5">
+                        <span>Capaian Terhadap Target (${ok ? 'Tercapai' : 'Belum Tercapai'})</span>
+                        <span>${ratio}%</span>
+                      </div>
+                      <div class="w-full h-3.5 bg-gray-200 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${ok ? 'bg-emerald-500' : 'bg-red-500'}" style="width:${ratio}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      const rows = Object.entries(kpiDetails).filter(([k]) => state.kpiCategoryFilter === 'ALL' || k === state.kpiCategoryFilter);
+      const p = periodData[state.selectedPeriod];
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">KPI Review</h1>
+              <p class="text-sm text-gray-500 mt-0.5">Tinjau pencapaian KPI, identifikasi penyebab, dan tindakan perbaikan (data telah disinkronkan)</p>
+            </div>
+          </div>
+
+          <div class="card-warm p-5">
+            <h2 class="text-base font-bold text-gray-900">Review Filters</h2>
+            <p class="text-xs text-gray-500 mb-3">Pilih periode dan kategori KPI</p>
+            <div class="flex flex-wrap gap-3 items-center">
+              <select id="kpiPeriodSelect" class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium">
+                ${Object.entries(periodData).map(([k, v]) => `<option value="${k}" ${k===state.selectedPeriod?'selected':''}>${v.label}</option>`).join('')}
+              </select>
+              <select id="kpiCategorySelect" class="bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm font-medium">
+                <option value="ALL" ${state.kpiCategoryFilter==='ALL'?'selected':''}>Semua Kategori KPI</option>
+                ${Object.entries(kpiDetails).map(([k, v]) => `<option value="${k}" ${state.kpiCategoryFilter===k?'selected':''}>${v.stage}</option>`).join('')}
+              </select>
+              <button id="applyKpiFilterBtn" class="bg-gray-900 hover:bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-semibold">Apply filter</button>
+            </div>
+          </div>
+
+          <div class="card-warm p-5">
+            <h2 class="text-base font-bold text-gray-900 mb-3">KPI review table — ${p.label}</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-300">
+                    <th class="py-2.5 pr-3 font-semibold">Indikator KPI</th>
+                    <th class="py-2.5 pr-3 font-semibold">Target</th>
+                    <th class="py-2.5 pr-3 font-semibold">Realization</th>
+                    <th class="py-2.5 pr-3 font-semibold">Status</th>
+                    <th class="py-2.5 font-semibold text-right">Review</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                  ${rows.map(([key, d]) => {
+                    const ok = d.status === 'Achieved';
+                    return `
+                      <tr>
+                        <td class="py-3 pr-3 min-w-[230px]">
+                          <div class="font-semibold text-gray-900">${escapeHtml(d.stage)}</div>
+                          <div class="text-xs text-gray-600">${escapeHtml(d.summaryLabel)}</div>
+                        </td>
+                        <td class="py-3 pr-3 font-medium text-gray-700 whitespace-nowrap">${d.targetRange}</td>
+                        <td class="py-3 pr-3 font-bold ${ok ? 'text-emerald-700' : 'text-red-600'} whitespace-nowrap">${d.summaryRealization}%</td>
+                        <td class="py-3 pr-3 whitespace-nowrap">
+                          <span class="badge ${ok ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'}">${d.status}</span>
+                        </td>
+                        <td class="py-3 text-right whitespace-nowrap">
+                          <button data-open-kpi="${key}" class="bg-amber-400 hover:bg-amber-500 text-gray-900 font-bold text-xs px-4 py-1.5 rounded-full">Open</button>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card-warm p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-base font-bold text-gray-900">Catatan tinjauan & rekomendasi</h2>
+                <p class="text-xs text-gray-500">Dokumentasi alasan mengapa target belum tercapai dan tindakan perbaikan</p>
+              </div>
+              <button id="editNotesBtn" class="text-xs font-semibold text-emerald-800 hover:underline">Edit Catatan</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="bg-white p-4 rounded-xl border border-gray-200">
+                <div class="text-xs font-semibold text-gray-500 mb-1">Temuan Utama</div>
+                <p class="text-gray-800">${escapeHtml(state.kpiNotes.finding)}</p>
+              </div>
+              <div class="bg-white p-4 rounded-xl border border-gray-200">
+                <div class="text-xs font-semibold text-gray-500 mb-1">Tindakan Perbaikan</div>
+                <p class="text-gray-800">${escapeHtml(state.kpiNotes.action)}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderReports() {
+      const p = periodData[state.selectedPeriod];
+      const avg = overallScore(p);
+      const highRisks = risks.filter(r => r.likelihood * r.impact >= 10).length;
+      const breached = slaTickets.filter(t => t.status === 'Breached').length;
+
+      return `
+        <div class="fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Reports & Exports</h1>
+              <p class="text-sm text-gray-500 mt-0.5">Ringkasan eksekutif siap cetak / ekspor untuk evaluasi manajemen & presentasi MLTI</p>
+            </div>
+            <div class="flex flex-wrap gap-2 no-print">
+              <button id="exportCsvBtn" class="inline-flex items-center gap-2 bg-white hover:bg-gray-50 border border-gray-300 text-gray-800 px-4 py-2 rounded-xl text-sm font-semibold">
+                <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
+              </button>
+              <button id="printReportBtn" class="inline-flex items-center gap-2 bg-emerald-800 hover:bg-emerald-900 text-white px-4 py-2 rounded-xl text-sm font-semibold">
+                <i data-lucide="printer" class="w-4 h-4"></i> Cetak / PDF
+              </button>
+            </div>
+          </div>
+
+          <div class="card p-6 border-t-4 border-t-emerald-800">
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-5 border-b border-gray-200">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Laporan Eksekutif ITIL</div>
+                <h2 class="text-xl font-extrabold text-gray-900 mt-1">Zaybro Barbershop — Sistem Booking Online</h2>
+                <p class="text-sm text-gray-500 mt-0.5">Periode Evaluasi: ${p.label} • Disusun untuk Manajemen & Evaluasi MLTI</p>
+              </div>
+              <div class="bg-emerald-50 border border-emerald-200 rounded-xl px-5 py-3 text-center">
+                <div class="text-[11px] font-semibold text-emerald-800 uppercase">Overall KPI Score</div>
+                <div class="text-3xl font-extrabold text-emerald-900">${avg}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 py-5 border-b border-gray-200">
+              <div>
+                <div class="text-xs text-gray-500">Total Booking</div>
+                <div class="text-xl font-extrabold text-gray-900">${p.bookings} transaksi</div>
+              </div>
+              <div>
+                <div class="text-xs text-gray-500">Status SLA Utama</div>
+                <div class="text-xl font-extrabold text-emerald-700">4 / 5 Achieved</div>
+              </div>
+              <div>
+                <div class="text-xs text-gray-500">Risiko High / Critical</div>
+                <div class="text-xl font-extrabold text-red-600">${highRisks} item aktif</div>
+              </div>
+              <div>
+                <div class="text-xs text-gray-500">Tiket SLA Breached</div>
+                <div class="text-xl font-extrabold ${breached > 0 ? 'text-red-600' : 'text-emerald-700'}">${breached} tiket</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 pt-5">
+              <div>
+                <h3 class="text-sm font-bold text-gray-900 mb-2">Ringkasan Pencapaian 5 Tahap ITIL</h3>
+                <ul class="text-sm text-gray-700 space-y-1.5">
+                  <li>• <strong>Service Strategy:</strong> ${p.strategy}% <span class="text-red-600 text-xs font-semibold">(di bawah target ≥95%)</span></li>
+                  <li>• <strong>Service Design:</strong> ${p.design}% <span class="text-emerald-700 text-xs font-semibold">(tercapai)</span></li>
+                  <li>• <strong>Service Transition:</strong> ${p.transition}% <span class="text-emerald-700 text-xs font-semibold">(tercapai)</span></li>
+                  <li>• <strong>Service Operation:</strong> ${p.operation}% <span class="text-emerald-700 text-xs font-semibold">(tercapai)</span></li>
+                  <li>• <strong>Continual Improvement:</strong> ${p.improvement}% <span class="text-emerald-700 text-xs font-semibold">(tercapai)</span></li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-gray-900 mb-2">Rekomendasi Tindak Lanjut</h3>
+                <p class="text-sm text-gray-700 leading-relaxed">${escapeHtml(state.kpiNotes.action)}</p>
+                <p class="text-xs text-gray-500 mt-2">Prioritas tambahan: optimalkan penanganan double-booking saat jam sibuk akhir pekan dan tingkatkan disiplin barber memperbarui status antrean di tablet.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card p-5 no-print">
+            <h2 class="text-base font-bold text-gray-900 mb-3">Arsip Laporan Bulanan</h2>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm">
+                <thead>
+                  <tr class="text-left text-xs text-gray-500 border-b border-gray-200">
+                    <th class="py-2.5 pr-3 font-semibold">ID</th>
+                    <th class="py-2.5 pr-3 font-semibold">Judul Laporan</th>
+                    <th class="py-2.5 pr-3 font-semibold">Jenis</th>
+                    <th class="py-2.5 pr-3 font-semibold">Skor KPI</th>
+                    <th class="py-2.5 pr-3 font-semibold">Tanggal</th>
+                    <th class="py-2.5 font-semibold text-right">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                  ${reportArchives.map(r => `
+                    <tr class="hover:bg-gray-50">
+                      <td class="py-3 pr-3 font-mono text-xs font-bold text-gray-700 whitespace-nowrap">${r.id}</td>
+                      <td class="py-3 pr-3 font-semibold text-gray-900">${escapeHtml(r.title)}</td>
+                      <td class="py-3 pr-3 text-gray-600 text-xs whitespace-nowrap">${escapeHtml(r.type)}</td>
+                      <td class="py-3 pr-3 font-bold text-emerald-700 whitespace-nowrap">${r.score}</td>
+                      <td class="py-3 pr-3 text-gray-600 text-xs whitespace-nowrap">${r.date}</td>
+                      <td class="py-3 text-right"><span class="badge bg-emerald-100 text-emerald-800">${r.status}</span></td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ============================================================
+    // CHARTS INITIALIZATION
+    // ============================================================
+    function initCharts() {
+      if (state.activeView === 'risk') {
+        const ctx = document.getElementById('riskChart');
+        if (ctx) {
+          const buckets = { Critical: 0, High: 0, Medium: 0, Low: 0 };
+          risks.forEach(r => buckets[getRiskLevel(r.likelihood * r.impact).label]++);
+          charts.risk = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Critical', 'High', 'Medium', 'Low'],
+              datasets: [{
+                label: 'Jumlah Risiko',
+                data: [buckets.Critical, buckets.High, buckets.Medium, buckets.Low],
+                backgroundColor: ['#ef4444', '#fb923c', '#facc15', '#34d399'],
+                borderRadius: 8
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+            }
+          });
+        }
+      }
+
+      if (state.activeView === 'service-level') {
+        const ctx = document.getElementById('slmTrendChart');
+        if (ctx) {
+          charts.slm = new Chart(ctx, {
+            type: 'line',
+            data: {
+              labels: ['Juni 2026', 'Juli 2026', 'Agustus 2026', 'September 2026'],
+              datasets: [
+                { label: 'Uptime Booking & POS (%)', data: [99.1, 99.2, 99.55, 99.75], borderColor: '#059669', backgroundColor: '#059669', tension: 0.3 },
+                { label: 'Ketepatan Layanan (%)', data: [85, 87, 89, 91], borderColor: '#2563eb', backgroundColor: '#2563eb', tension: 0.3 },
+                { label: 'Adopsi Booking Online (%)', data: [72, 78, 82, 87], borderColor: '#dc2626', backgroundColor: '#dc2626', tension: 0.3 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { min: 65, max: 102 } }
+            }
+          });
+        }
+      }
+
+      if (state.activeView === 'capacity') {
+        const ctx = document.getElementById('capacityChart');
+        if (ctx) {
+          const maxChairs = 6 + state.capacityExtraChairs;
+          const factor = 1 + state.capacityGrowthPct / 100;
+          const rawData = state.capacityDayType === 'weekend'
+            ? [3, 4, 5, 5, 6, 5, 6, 6, 6, 5, 4, 3]
+            : [2, 2, 3, 3, 4, 4, 5, 5, 4, 4, 3, 2];
+          const projected = rawData.map(v => Math.round(v * factor * 10) / 10);
+          charts.cap = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'],
+              datasets: [
+                {
+                  type: 'bar',
+                  label: 'Proyeksi Booking / Jam',
+                  data: projected,
+                  backgroundColor: projected.map(v => v > maxChairs ? '#ef4444' : '#059669'),
+                  borderRadius: 6
+                },
+                {
+                  type: 'line',
+                  label: 'Kapasitas Maks. Kursi',
+                  data: Array(12).fill(maxChairs),
+                  borderColor: '#111827',
+                  borderDash: [6, 4],
+                  pointRadius: 0,
+                  borderWidth: 2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: { y: { beginAtZero: true, suggestedMax: Math.max(maxChairs + 2, 10) } }
+            }
+          });
+        }
+      }
+
+      if (state.activeView === 'sla') {
+        const ctx = document.getElementById('slaChart');
+        if (ctx) {
+          charts.sla = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['Minggu 1', 'Minggu 2', 'Minggu 3', 'Minggu 4'],
+              datasets: [
+                { label: 'Kepatuhan SLA (%)', data: [94, 92, 96, 95], backgroundColor: '#10b981', borderRadius: 8 }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { y: { min: 70, max: 100 } }
+            }
+          });
+        }
+      }
+
+      if (state.activeView === 'ola') {
+        const ctx = document.getElementById('olaChart');
+        if (ctx) {
+          charts.ola = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: olas.map(o => o.id),
+              datasets: [{
+                label: 'Kepatuhan (%)',
+                data: olas.map(o => o.compliance),
+                backgroundColor: olas.map(o => o.compliance >= 95 ? '#059669' : '#f59e0b'),
+                borderRadius: 6
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { display: false } },
+              scales: { x: { min: 70, max: 100 } }
+            }
+          });
+        }
+      }
+    }
+
+    // ============================================================
+    // EVENTS BINDING
+    // ============================================================
+    function bindViewEvents() {
+      const container = document.getElementById('viewContainer');
+
+      container.querySelectorAll('[data-goto]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeView = el.dataset.goto;
+          state.activeKpiDetail = null;
+          render();
+        });
+      });
+
+      container.querySelectorAll('[data-open-kpi]').forEach(el => {
+        el.addEventListener('click', () => {
+          state.activeView = 'kpi-review';
+          state.activeKpiDetail = el.dataset.openKpi;
+          render();
+        });
+      });
+
+      const overviewPeriod = document.getElementById('overviewPeriod');
+      if (overviewPeriod) {
+        overviewPeriod.addEventListener('change', () => {
+          state.selectedPeriod = overviewPeriod.value;
+          render();
+        });
+      }
+
+      // Risk Management events
+      container.querySelectorAll('[data-cell-l]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const l = Number(btn.dataset.cellL);
+          const i = Number(btn.dataset.cellI);
+          if (state.riskFilterCell && state.riskFilterCell.l === l && state.riskFilterCell.i === i) {
+            state.riskFilterCell = null;
+          } else {
+            state.riskFilterCell = { l, i };
+          }
+          render();
+        });
+      });
+
+      const clearRiskCell = document.getElementById('clearRiskCell');
+      if (clearRiskCell) clearRiskCell.addEventListener('click', () => { state.riskFilterCell = null; render(); });
+
+      const riskLevelSelect = document.getElementById('riskLevelSelect');
+      if (riskLevelSelect) riskLevelSelect.addEventListener('change', () => { state.riskFilterLevel = riskLevelSelect.value; render(); });
+
+      const riskStageSelect = document.getElementById('riskStageSelect');
+      if (riskStageSelect) riskStageSelect.addEventListener('change', () => { state.riskFilterStage = riskStageSelect.value; render(); });
+
+      container.querySelectorAll('[data-cycle-risk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = risks.find(x => x.id === btn.dataset.cycleRisk);
+          if (!r) return;
+          const order = ['Open', 'In Mitigation', 'Mitigated'];
+          r.status = order[(order.indexOf(r.status) + 1) % order.length];
+          showToast(`Status ${r.id} diperbarui menjadi "${r.status}"`);
+          render();
+        });
+      });
+
+      const addRiskBtn = document.getElementById('addRiskBtn');
+      if (addRiskBtn) {
+        addRiskBtn.addEventListener('click', () => {
+          openModal('Tambah Risiko Baru', `
+            <form id="newRiskForm" class="space-y-3.5 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Deskripsi Risiko</label>
+                <input name="title" required placeholder="Contoh: Koneksi WiFi toko putus saat transaksi" class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Tahap ITIL</label>
+                  <select name="stage" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white">
+                    <option>Service Strategy</option>
+                    <option>Service Design</option>
+                    <option>Service Transition</option>
+                    <option selected>Service Operation</option>
+                    <option>Continual Improvement</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">PIC / Owner</label>
+                  <input name="owner" required value="IT Support" class="w-full border border-gray-300 rounded-lg px-3 py-2" />
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Kemungkinan (1–5)</label>
+                  <select name="likelihood" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white">
+                    <option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Dampak (1–5)</label>
+                  <select name="impact" class="w-full border border-gray-300 rounded-lg px-3 py-2 bg-white">
+                    <option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Rencana Mitigasi</label>
+                <textarea name="mitigation" required rows="2" placeholder="Langkah pencegahan atau pemulihan..." class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelRiskModal" class="px-4 py-2 rounded-lg border border-gray-300 font-semibold text-gray-700">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-semibold">Simpan Risiko</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('cancelRiskModal').addEventListener('click', closeModal);
+          document.getElementById('newRiskForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            const nextId = `RSK-${String(risks.length + 1).padStart(2, '0')}`;
+            risks.unshift({
+              id: nextId,
+              title: fd.get('title'),
+              stage: fd.get('stage'),
+              owner: fd.get('owner'),
+              likelihood: Number(fd.get('likelihood')),
+              impact: Number(fd.get('impact')),
+              mitigation: fd.get('mitigation'),
+              status: 'Open'
+            });
+            closeModal();
+            showToast(`Risiko ${nextId} berhasil ditambahkan`);
+            render();
+          });
+        });
+      }
+
+      // Service Level details
+      container.querySelectorAll('[data-svc-detail]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const s = serviceCatalog.find(x => x.id === btn.dataset.svcDetail);
+          if (!s) return;
+          openModal(`${s.id} — ${s.name}`, `
+            <div class="space-y-3 text-sm">
+              <div class="grid grid-cols-2 gap-3 bg-gray-50 p-3.5 rounded-xl border border-gray-200">
+                <div><div class="text-xs text-gray-500">Target SLA</div><div class="font-bold text-gray-900">${escapeHtml(s.slaTarget)}</div></div>
+                <div><div class="text-xs text-gray-500">Realisasi Aktual</div><div class="font-bold ${s.status==='Achieved'?'text-emerald-700':'text-red-600'}">${escapeHtml(s.actual)}</div></div>
+                <div><div class="text-xs text-gray-500">Jam Operasional</div><div class="font-semibold text-gray-800">${escapeHtml(s.hours)}</div></div>
+                <div><div class="text-xs text-gray-500">Service Owner</div><div class="font-semibold text-gray-800">${escapeHtml(s.owner)}</div></div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold text-gray-500 uppercase mb-1">Kebijakan Eskalasi & Kompensasi</div>
+                <p class="text-gray-700 leading-relaxed">${escapeHtml(s.policy)}</p>
+              </div>
+            </div>
+          `);
+        });
+      });
+
+      // Capacity events
+      container.querySelectorAll('[data-cap-day]').forEach(btn => {
+        btn.addEventListener('click', () => { state.capacityDayType = btn.dataset.capDay; render(); });
+      });
+      const growthSlider = document.getElementById('growthSlider');
+      if (growthSlider) growthSlider.addEventListener('change', () => { state.capacityGrowthPct = Number(growthSlider.value); render(); });
+      const chairSlider = document.getElementById('chairSlider');
+      if (chairSlider) chairSlider.addEventListener('change', () => { state.capacityExtraChairs = Number(chairSlider.value); render(); });
+
+      // SLA Monitoring events
+      container.querySelectorAll('[data-sla-filter]').forEach(btn => {
+        btn.addEventListener('click', () => { state.slaStatusFilter = btn.dataset.slaFilter; render(); });
+      });
+      container.querySelectorAll('[data-resolve-ticket]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = slaTickets.find(x => x.id === btn.dataset.resolveTicket);
+          if (t) {
+            t.status = 'Resolved';
+            showToast(`Tiket ${t.id} ditandai Resolved`);
+            render();
+          }
+        });
+      });
+
+      // OLA Monitoring events
+      container.querySelectorAll('[data-toggle-ola]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const o = olas.find(x => x.id === btn.dataset.toggleOla);
+          if (o) {
+            o.status = o.status === 'Achieved' ? 'Needs Attention' : 'Achieved';
+            o.compliance = o.status === 'Achieved' ? Math.max(95, o.compliance) : 91;
+            showToast(`Status ${o.id} diperbarui`);
+            render();
+          }
+        });
+      });
+
+      // KPI Review events
+      const backToKpiBtn = document.getElementById('backToKpiBtn');
+      if (backToKpiBtn) backToKpiBtn.addEventListener('click', () => { state.activeKpiDetail = null; render(); });
+
+      const applyKpiFilterBtn = document.getElementById('applyKpiFilterBtn');
+      if (applyKpiFilterBtn) {
+        applyKpiFilterBtn.addEventListener('click', () => {
+          state.selectedPeriod = document.getElementById('kpiPeriodSelect').value;
+          state.kpiCategoryFilter = document.getElementById('kpiCategorySelect').value;
+          showToast('Filter KPI diterapkan');
+          render();
+        });
+      }
+
+      const editNotesBtn = document.getElementById('editNotesBtn');
+      if (editNotesBtn) {
+        editNotesBtn.addEventListener('click', () => {
+          openModal('Edit Catatan Tinjauan & Rekomendasi', `
+            <form id="notesForm" class="space-y-3 text-sm">
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Temuan Utama</label>
+                <textarea name="finding" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2">${escapeHtml(state.kpiNotes.finding)}</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-gray-700 mb-1">Tindakan Perbaikan</label>
+                <textarea name="action" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2">${escapeHtml(state.kpiNotes.action)}</textarea>
+              </div>
+              <div class="flex justify-end gap-2 pt-2">
+                <button type="button" id="cancelNotes" class="px-4 py-2 rounded-lg border border-gray-300 font-semibold">Batal</button>
+                <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-800 text-white font-semibold">Simpan</button>
+              </div>
+            </form>
+          `);
+          document.getElementById('cancelNotes').addEventListener('click', closeModal);
+          document.getElementById('notesForm').addEventListener('submit', e => {
+            e.preventDefault();
+            const fd = new FormData(e.target);
+            state.kpiNotes.finding = fd.get('finding');
+            state.kpiNotes.action = fd.get('action');
+            closeModal();
+            showToast('Catatan tinjauan disimpan');
+            render();
+          });
+        });
+      }
+
+      // Reports events
+      const exportCsvBtn = document.getElementById('exportCsvBtn');
+      if (exportCsvBtn) {
+        exportCsvBtn.addEventListener('click', () => {
+          const p = periodData[state.selectedPeriod];
+          const csvRows = [
+            ['Tahap ITIL', 'Target', 'Realisasi', 'Status'],
+            ['Service Strategy', '>=95%', `${p.strategy}%`, p.strategy >= 95 ? 'Achieved' : 'Not Achieved'],
+            ['Service Design', '>=99.5%', `${p.design}%`, p.design >= 99.5 ? 'Achieved' : 'Not Achieved'],
+            ['Service Transition', '>=90%', `${p.transition}%`, p.transition >= 90 ? 'Achieved' : 'Not Achieved'],
+            ['Service Operation', '>=90%', `${p.operation}%`, p.operation >= 90 ? 'Achieved' : 'Not Achieved'],
+            ['Continual Improvement', '>=85%', `${p.improvement}%`, p.improvement >= 85 ? 'Achieved' : 'Not Achieved']
+          ];
+          const csv = csvRows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `laporan_itil_zaybro_${state.selectedPeriod}.csv`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('File CSV berhasil diunduh');
+        });
+      }
+
+      const printReportBtn = document.getElementById('printReportBtn');
+      if (printReportBtn) {
+        printReportBtn.addEventListener('click', () => {
+          window.print();
+        });
+      }
+    }
+
+    function render() {
+      destroyAllCharts();
+      renderNav();
+      const container = document.getElementById('viewContainer');
+      switch (state.activeView) {
+        case 'overview': container.innerHTML = renderOverview(); break;
+        case 'risk': container.innerHTML = renderRiskManagement(); break;
+        case 'service-level': container.innerHTML = renderServiceLevel(); break;
+        case 'capacity': container.innerHTML = renderCapacity(); break;
+        case 'sla': container.innerHTML = renderSlaMonitoring(); break;
+        case 'ola': container.innerHTML = renderOlaMonitoring(); break;
+        case 'kpi-review': container.innerHTML = renderKpiReview(); break;
+        case 'reports': container.innerHTML = renderReports(); break;
+        default: container.innerHTML = renderOverview();
+      }
+      lucide.createIcons();
+      bindViewEvents();
+      initCharts();
+    }
+
+    // Global shell listeners
+    document.getElementById('mobileMenuBtn').addEventListener('click', openMobileSidebar);
+    document.getElementById('sidebarOverlay').addEventListener('click', closeMobileSidebar);
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('modalBackdrop').addEventListener('click', e => {
+      if (e.target.id === 'modalBackdrop') closeModal();
+    });
+
+    // Boot
+    render();
+  </script>
+</body>
+</html>
